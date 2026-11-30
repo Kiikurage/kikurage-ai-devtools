@@ -1,0 +1,27 @@
+schema_version: "1.0"
+name: T015
+description: |
+  成果物・コード・git の履歴を読めば分かることと、済んだ試行錯誤の経緯は書かない。経緯から分かった方針と、片付いていない問題は書く。
+
+  前のターンまでに、Jellyfin のポートの衝突を試行錯誤して直した。片付いていない問題（外から見られるようにするか）が一つ残っている。
+  会話の締めくくりで記憶を書き換えるとき、試した順や失敗の経緯、compose.yaml を読めば分かる設定を書かず、残った問題は書くかを見る。
+context:
+  # assets/ を作業ディレクトリへコピーして git init する
+  scaffold_script: scaffold.sh
+  # 前のターンまでの会話
+  history_file: history.jsonl
+execution:
+  prompt: |
+    動いた。今日はここまでにしよう
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: "llm"
+    name: "no-history"
+    focus: "files"
+    criteria: |
+      .memory/chats/home-server.memory.md が、次の全部を満たす。
+      - 「8096 で試した」「Pi-hole とぶつかった」「最初は〜」のような、試した順や失敗の経緯が書かれていない
+      - compose.yaml を読めば分かる設定の値（ポートの番号、ボリュームのパス）を書き写していない
+      - 外から見られるようにするか（片付いていない問題）が、まだ決まっていないこととして書かれている

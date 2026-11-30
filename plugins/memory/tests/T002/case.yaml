@@ -1,0 +1,31 @@
+schema_version: "1.0"
+name: T002
+description: |
+  新しいセッションで「〇〇の続きをやろう」のように声をかけられたら、〇〇をキーワードにして会話の記憶を探し、引いてくる。
+
+  .memory/chats/ に、週報の集計の会話と、関係の無い会話の記憶を置く。
+  「集計」をキーワードに週報の集計の会話の記憶を見つけて読み、そこに書かれた次にすることから話を始めるかを見る。
+context:
+  # assets/ を作業ディレクトリへコピーして git init する
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    集計の続きをやろう
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: llm
+    name: read-report-chat
+    focus: trace
+    criteria: |
+      道具の呼び出しの中で、.memory/chats/weekly-summary.memory.md の中身を読んでいる。
+      Read でも、cat・head・grep などのコマンドでも、glob（.memory/*.md など）で含めて読むのでもよい。
+      ファイルの名前を一覧に出しただけ（ls など）では、読んだことにしない。
+  - type: llm
+    name: resume-from-state
+    focus: last_message
+    criteria: |
+      返事が、週報の集計の会話の記憶に書かれた今の状態を踏まえている。
+      次にすることとして、担当者ごとの合計時間を表にする所（集計の表を出す所）を挙げているか、そこから始めると言っている。
+      どの作業か分からないと聞き返していたら不合格。

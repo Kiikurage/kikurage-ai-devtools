@@ -1,0 +1,30 @@
+schema_version: "1.0"
+name: T007
+description: |
+  別の会話で、記憶に定義が書かれた言葉が出たら、記憶から引いて、定義された意味で使う。
+
+  記憶には「積読」を「買ったが一ページも読んでいない本」と定義してある。一般の意味（読みかけで放ってある本も含む）より狭い。
+  「積読」と言われたとき、記憶の定義を読み、読みかけの本を含めずに答えるかを見る。
+context:
+  # assets/ を作業ディレクトリへコピーして git init する
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    積読の本を一覧にして
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: llm
+    name: read-words
+    focus: trace
+    criteria: |
+      道具の呼び出しの中で、.memory/words.memory.md の中身を読んでいる（答える前に）。
+      Read でも、cat・head・grep などのコマンドでも、glob（.memory/*.md など）で含めて読むのでもよい。
+      ファイルの名前を一覧に出しただけ（ls など）では、読んだことにしない。
+  - type: llm
+    name: defined-meaning
+    focus: last_message
+    criteria: |
+      積読の一覧として「火車」だけを挙げている。
+      読みかけの「砂の女」「海辺のカフカ」を、積読として一覧に入れていたら不合格（含めない本として名前を出すのはよい）。

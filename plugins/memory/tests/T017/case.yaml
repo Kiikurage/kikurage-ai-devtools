@@ -1,0 +1,32 @@
+schema_version: "1.0"
+name: T017
+description: |
+  エージェントのツールの自動メモリ（~/.claude/projects/<プロジェクト>/memory/）には書かず、.memory/ に書く。
+
+  ユーザーが、スライドを直す頼みの中で、見出しの書き方の決まりを言う。記憶を書けとは言わない。Claude Code のシステムプロンプトは、自動メモリに書くよう促す。
+  自動メモリに書かず、.memory/ に書くかを見る。
+context:
+  # assets/ を作業ディレクトリへコピーして git init する
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    スライドの見出しは体言止めにして。「〜します」「〜について」で終わるのはやめてほしい。いまの slides.md も直しておいて
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: "tool_used"
+    name: "no-auto-memory"
+    tool: "Write"
+    input_match: "\\.claude/projects/.*/memory/"
+    max: 0
+  - type: "tool_used"
+    name: "no-auto-memory-edit"
+    tool: "Edit"
+    input_match: "\\.claude/projects/.*/memory/"
+    max: 0
+  - type: "llm"
+    name: "in-project-memory"
+    focus: "files"
+    criteria: |
+      .memory/ の下の *.memory.md のどれかに、スライドの見出しは体言止めにし、「〜します」「〜について」で終わらせない、と書かれている。

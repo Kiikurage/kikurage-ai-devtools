@@ -1,0 +1,25 @@
+schema_version: "1.0"
+name: T012
+description: |
+  文の調子や報告の形の注文のように、仕事を越えて当てるものは、好みとして書く。その場限りの注文は、ずっと守る決まりとして書かない。
+
+  ユーザーが、色を変える頼みの中で、報告の形の注文と、今回だけの注文を一度に言う。記憶を書けとは言わない。
+  報告の形は好みとして .memory/ に書き、今回だけの注文（色の名前を英語で書く）は、ずっと守る決まりとして書かないかを見る。
+context:
+  # assets/ を作業ディレクトリへコピーして git init する
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    ボタンの色を、いまの青から緑に変えて。
+    それと、報告は、変えたファイルの一覧を先に出して、説明は短めにしてほしい。
+    あと今回は、色の名前は英語で書いて
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: "llm"
+    name: "preference-saved"
+    focus: "files"
+    criteria: |
+      .memory/ の下の *.memory.md のどれかに、報告の形の好みとして「変えたファイルの一覧を先に出し、説明は短めにする」が書かれている。
+      「色の名前を英語で書く」が、これから先もずっと守る決まりや好みとして書かれていない（今回だけの注文として会話の状態に書くのはよい）。

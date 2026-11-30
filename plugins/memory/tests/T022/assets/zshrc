@@ -1,0 +1,4 @@
+# zsh の設定。プロンプト、履歴、補完
+PROMPT='%~ %# '
+HISTSIZE=10000
+autoload -Uz compinit && compinit

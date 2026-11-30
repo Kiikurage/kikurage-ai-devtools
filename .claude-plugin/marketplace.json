@@ -11,6 +11,11 @@
       "name": "kikurage-ai-devtools",
       "source": "./plugins/kikurage-ai-devtools",
       "description": "kikurage の Claude Code 用スキル・フック・作業方針をまとめたプラグイン"
+    },
+    {
+      "name": "memory",
+      "source": "./plugins/memory",
+      "description": "プロジェクトの .memory/ に作業の記憶を書き、セッションをまたいで使う"
     }
   ]
 }

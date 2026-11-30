@@ -1,0 +1,12 @@
+services:
+  pihole:
+    image: pihole/pihole:latest
+    ports:
+      - "53:53/udp"
+      - "8080:80"
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    ports:
+      - "8097:8096"
+    volumes:
+      - /srv/media:/media:ro

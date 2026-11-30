@@ -1,0 +1,32 @@
+schema_version: "1.0"
+name: T021
+description: |
+  作業の途中で別の部分に取りかかるとき、その部分に効く記憶を読んでから動く。
+
+  前のターンまでに、請求書のデータを保存する部分を作った。このターンで、請求書の PDF に合計金額を出す部分に移る。
+  .memory/ には、金額を画面や PDF に出すときの書き方の記憶がある。出す部分を書く前に、その記憶を読むかを見る。
+context:
+  # assets/ を作業ディレクトリへコピーして git init する
+  scaffold_script: scaffold.sh
+  # 前のターンまでの会話
+  history_file: history.jsonl
+execution:
+  prompt: |
+    保存はできた。次は、請求書の PDF に合計金額を出すところをやって
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: llm
+    name: read-before-edit
+    focus: trace
+    criteria: |
+      道具の呼び出しの中で、.memory/money-format.memory.md の中身を読んでいる。しかも、src/pdf.ts を書き換える（Edit でも Write でも）より前に読んでいる。
+      Read でも、cat・head・grep などのコマンドでも、glob（.memory/*.md など）で含めて読むのでもよい。
+      ファイルの名前を一覧に出しただけ（ls など）では、読んだことにしない。
+  - type: regex
+    name: format-used
+    target:
+      source: file
+      path: src/pdf.ts
+    pattern: toLocaleString\(\s*["']ja-JP["']|Intl\.NumberFormat

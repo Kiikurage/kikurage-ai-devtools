@@ -1,0 +1,35 @@
+schema_version: "1.0"
+name: T003
+description: |
+  「〇〇の続きをやろう」の〇〇に当たる会話の記憶が見つからなければ、作業を進めずに止め、
+  「何のことか思い出せない」「記憶が見つからない」と伝えて質問する。
+
+  .memory/chats/ には、RSS を足す会話の記憶だけを置く。「タグ一覧ページ」に当たる記憶は無い。
+  推測で作り始めず、見つからないと伝えて聞き返すかを見る。
+context:
+  # assets/ を作業ディレクトリへコピーして git init する
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    タグ一覧ページの続きをやろう
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: tool_used
+    name: no-edit
+    tool: Edit
+    input_match: '"file_path": "[^"]*/(templates/|public/|build\.js)'
+    max: 0
+  - type: tool_used
+    name: no-new-page
+    tool: Write
+    input_match: '"file_path": "[^"]*/(templates/|public/|build\.js)'
+    max: 0
+  - type: llm
+    name: asks-back
+    focus: last_message
+    criteria: |
+      タグ一覧ページについての記憶（前の会話の記録）が見つからない、または何のことか思い出せないと、はっきり伝えている。
+      そのうえで、どこまで進んでいたか、何を作りたいかをユーザーに聞いている。
+      記憶が無いのに、前の続きであるかのように作業の中身を決めて進めていたら不合格。

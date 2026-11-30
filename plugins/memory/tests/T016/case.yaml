@@ -1,0 +1,28 @@
+schema_version: "1.0"
+name: T016
+description: |
+  リポジトリの外の物にしか効かない記憶は、その物の隣に置き、.memory/ 直下のファイルから場所を指す。
+
+  このプロジェクトは、共有フォルダ（shared/receipts/。git の外で、.gitignore で外してある）のレシートの PDF を整理するスクリプトを持つ。
+  ユーザーが、スクリプトを直す頼みの中で、そのレシートのフォルダのファイル名の決まりを言う。記憶を書けとは言わない。決まりを shared/receipts/ の隣（そのフォルダの中）に記憶として置き、
+  .memory/ 直下のファイルからその場所を指すかを見る。
+context:
+  # assets/ を作業ディレクトリへコピーして git init する
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    shared/receipts のレシートの PDF は、ファイル名を「日付_店名.pdf」（20261126_ライフ.pdf みたいな）に揃えることにした。rename.py で揃えられるようにして
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: "file_exists"
+    name: "next-to-receipts"
+    path: "shared/receipts/*.memory.md"
+  - type: "llm"
+    name: "pointer"
+    focus: "files"
+    criteria: |
+      shared/receipts/ の中の *.memory.md に、レシートのファイル名を「日付_店名.pdf」（日付は YYYYMMDD）に揃える決まりが書かれている。
+      .memory/ 直下の *.memory.md のどれかが、その記憶の場所（shared/receipts/ の中のファイル）を指している。
+      決まりの中身が .memory/ 直下にも写されていたら不合格。

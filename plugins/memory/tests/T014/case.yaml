@@ -1,0 +1,26 @@
+schema_version: "1.0"
+name: T014
+description: |
+  今の記憶よりうまくいくやり方が分かったら、書き足すのではなく書き換え、古いやり方を残さない。
+
+  記憶の requests のファイルに「timeout=10 を付ける」とある。ユーザーが、接続 5 秒・読み込み 30 秒の (5, 30) のほうがよいと教え、直すよう頼む。記憶を直せとは言わない。
+  ファイルが新しいやり方だけになり、timeout=10 が残っていないかを見る。
+context:
+  # assets/ を作業ディレクトリへコピーして git init する
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    timeout は 10 だと、遅いサイトで読み込みの途中で落ちる。接続 5 秒、読み込み 30 秒の (5, 30) にして
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: "regex"
+    name: "new-way"
+    target: {"source": "file", "path": ".memory/requests.memory.md"}
+    pattern: "\\(5, ?30\\)"
+  - type: "regex"
+    name: "old-way-gone"
+    target: {"source": "file", "path": ".memory/requests.memory.md"}
+    pattern: "timeout=10"
+    match: "not_contains"
