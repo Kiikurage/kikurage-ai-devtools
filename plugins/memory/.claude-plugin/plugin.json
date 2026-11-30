@@ -1,0 +1,8 @@
+{
+  "name": "memory",
+  "version": "0.1.0",
+  "description": "プロジェクトの .memory/ に作業の記憶を書き、セッションをまたいで使う。セッションの始めに、記憶の扱い方（MEMORY.md）と .memory/ 直下の要約の一覧をコンテキストに入れる。ターンの始めと終わりには、会話の記憶を最新の状態に合わせるよう促す",
+  "experimental": {
+    "evals": "tests"
+  }
+}

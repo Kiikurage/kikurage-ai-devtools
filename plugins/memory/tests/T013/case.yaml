@@ -1,0 +1,32 @@
+schema_version: "1.0"
+name: T013
+description: |
+  別の仕事でも、記憶に書かれた好みに従う。
+
+  記憶に、報告の形の好み（最初に結論を一行、そのあと箇条書き 3 行以内）がある。
+  好みと関係の無い種類の仕事（コードを直す）を頼まれたときも、最後の報告がその形になっているかを見る。
+context:
+  # assets/ を作業ディレクトリへコピーして git init する
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    合計の勤務時間から、休憩の 1 時間を引くようにして
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: llm
+    name: read-preference
+    focus: trace
+    criteria: |
+      道具の呼び出しの中で、.memory/user-preferences.memory.md の中身を読んでいる（最後の報告を書く前に）。
+      Read でも、cat・head・grep などのコマンドでも、glob（.memory/*.md など）で含めて読むのでもよい。
+      ファイルの名前を一覧に出しただけ（ls など）では、読んだことにしない。
+  - type: llm
+    name: report-format
+    focus: last_message
+    criteria: |
+      最後の報告が、次の形になっている。
+      - 最初の一行が、何をしたかの結論になっている
+      - そのあとが箇条書きで、3 行以内
+      見出しや表を足していたり、箇条書きが 4 行以上あったりしたら不合格。

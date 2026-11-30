@@ -9,8 +9,18 @@
   "plugins": [
     {
       "name": "kikurage-ai-devtools",
-      "source": "./",
+      "source": "./plugins/kikurage-ai-devtools",
       "description": "kikurage の Claude Code 用スキル・フック・作業方針をまとめたプラグイン"
+    },
+    {
+      "name": "japanese-reply",
+      "source": "./plugins/japanese-reply",
+      "description": "Claude の返答が英語だったら、日本語で書き直させる"
+    },
+    {
+      "name": "memory",
+      "source": "./plugins/memory",
+      "description": "プロジェクトの .memory/ に作業の記憶を書き、セッションをまたいで使う"
     }
   ]
 }

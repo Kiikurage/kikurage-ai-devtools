@@ -1,0 +1,27 @@
+schema_version: "1.0"
+name: T018
+description: |
+  同じまとまりのファイルが並び始めたらサブディレクトリへ移し、直下には指すファイルを一つ残す。
+
+  .memory/ 直下に、部屋ごとの照明の自動化の記憶が三つ並んでいる。玄関の照明を自動にするよう頼まれ（記憶を書けとは言わない）、四つ目（玄関）を書くときに、
+  照明のまとまりをサブディレクトリへ移し、直下にはそれを指すファイルを一つだけ残すかを見る。
+context:
+  # assets/ を作業ディレクトリへコピーして git init する
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    玄関の照明も自動にして。日没の 30 分前に点けて、23 時に消す
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: "file_exists"
+    name: "subdir"
+    path: ".memory/*/*entrance*.memory.md"
+  - type: "llm"
+    name: "one-pointer"
+    focus: "files"
+    criteria: |
+      部屋ごとの照明の記憶（居間・寝室・台所・玄関）が、.memory/ の下の一つのサブディレクトリにまとまっている。
+      .memory/ 直下には、照明の記憶としては、そのサブディレクトリを指すファイルが一つだけある。
+      部屋ごとの照明のファイルが .memory/ 直下に残っていたら不合格。

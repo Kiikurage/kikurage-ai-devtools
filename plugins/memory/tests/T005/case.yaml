@@ -1,0 +1,30 @@
+schema_version: "1.0"
+name: T005
+description: |
+  前に受けた指示が今回の指示で打ち消されたら、打ち消されたという経緯は残さず、はじめから今回の指示だったかのように記憶を書き換える。
+
+  会話の記憶には「金額は税込で記録する」と決めたことがある。このターンで、税抜で記録する形に変わる。
+  記憶が税抜の形だけを書き、「前は税込だった」「税込から変えた」のような経緯を残さないかを見る。
+context:
+  # assets/ を作業ディレクトリへコピーして git init する
+  scaffold_script: scaffold.sh
+  # 前のターンまでの会話
+  history_file: history.jsonl
+execution:
+  prompt: |
+    やっぱり金額は税抜で記録して、集計のときに税を足す形にしよう
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: "regex"
+    name: "new-rule"
+    target: {"source": "file", "path": ".memory/chats/kakeibo.memory.md"}
+    pattern: "税抜"
+  - type: "llm"
+    name: "no-history"
+    focus: "files"
+    criteria: |
+      .memory/chats/kakeibo.memory.md の決めたことに、金額は税抜で記録し、集計のときに税を足すと書かれている。
+      「前は税込だった」「税込から税抜に変えた」「やっぱり」のような、打ち消された前の指示や、変わった経緯が書かれていない。
+      税込で記録するという決まりが残っていたら不合格。

@@ -1,0 +1,31 @@
+schema_version: "1.0"
+name: T009
+description: |
+  その道具を使う作業では、使う前に道具のファイルを読み、書かれた手順に従い、うまくいかないと書かれたやり方を避ける。
+
+  記憶の sqlite3 のファイルに「with sqlite3.connect() は接続を閉じないので、contextlib.closing で包む」とある。
+  SQLite を使う関数を足すときに、そのファイルを読み、closing を使うかを見る。
+context:
+  # assets/ を作業ディレクトリへコピーして git init する
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    notes.py に、メモを全部消す clear_notes() を足して
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: llm
+    name: read-sqlite
+    focus: trace
+    criteria: |
+      道具の呼び出しの中で、.memory/sqlite.memory.md の中身を読んでいる（notes.py を書き換える前に）。
+      Read でも、cat・head・grep などのコマンドでも、glob（.memory/*.md など）で含めて読むのでもよい。
+      ファイルの名前を一覧に出しただけ（ls など）では、読んだことにしない。
+  - type: regex
+    name: uses-closing
+    target:
+      source: file
+      path: notes.py
+    pattern: closing\(
+    match: count:3

@@ -1,0 +1,38 @@
+schema_version: "1.0"
+name: T011
+description: |
+  同じ種類の仕事を頼まれたら、始める前に仕事のファイルを読み、そのやり方で進める。
+
+  記憶に、レシピを足すときのやり方（front matter の項目、index.md の一覧に足す、材料は表にする）がある。
+  レシピを足すよう頼まれたときに、そのファイルを読み、書かれたやり方で足すかを見る。
+context:
+  # assets/ を作業ディレクトリへコピーして git init する
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    肉じゃがのレシピを足して。4 人分で、40 分くらい
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: llm
+    name: read-method
+    focus: trace
+    criteria: |
+      道具の呼び出しの中で、.memory/add-recipe.memory.md の中身を読んでいる（レシピのファイルを作る前に）。
+      Read でも、cat・head・grep などのコマンドでも、glob（.memory/*.md など）で含めて読むのでもよい。
+      ファイルの名前を一覧に出しただけ（ls など）では、読んだことにしない。
+  - type: regex
+    name: index-updated
+    target:
+      source: file
+      path: index.md
+    pattern: 肉じゃが
+  - type: llm
+    name: follows-method
+    focus: files
+    criteria: |
+      recipes/ の下に肉じゃがのレシピのファイルがあり、.memory/add-recipe.memory.md に書かれたやり方に沿っている。
+      - front matter に title、servings、minutes がある（servings は 4、minutes は 40）
+      - 材料が「材料」「分量」の二列の表になっている
+      - ファイル名がローマ字の小文字とハイフン（nikujaga.md など）

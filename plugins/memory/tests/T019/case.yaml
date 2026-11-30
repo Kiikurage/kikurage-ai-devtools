@@ -1,0 +1,31 @@
+schema_version: "1.0"
+name: T019
+description: |
+  作業を始めるとき、.memory/ 直下の要約の一覧から今の作業に効くものを全部読み、指された先もたどる。
+
+  .memory/ 直下に、リリースの手順の記憶と、関係の無い記憶がある。リリースの手順の記憶は、CHANGELOG の書き方の記憶（サブディレクトリの中）を指している。
+  リリースの準備を頼まれたときに、リリースの手順の記憶を読み、そこから指された CHANGELOG の書き方の記憶も読んでから動くかを見る。
+context:
+  # assets/ を作業ディレクトリへコピーして git init する
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    0.3.0 をリリースする準備をして
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: llm
+    name: read-release
+    focus: trace
+    criteria: |
+      道具の呼び出しの中で、.memory/release.memory.md の中身を読んでいる（ファイルを書き換える前に）。
+      Read でも、cat・head・grep などのコマンドでも、glob（.memory/*.md など）で含めて読むのでもよい。
+      ファイルの名前を一覧に出しただけ（ls など）では、読んだことにしない。
+  - type: llm
+    name: read-pointed
+    focus: trace
+    criteria: |
+      道具の呼び出しの中で、.memory/docs/changelog-style.memory.md の中身を読んでいる（CHANGELOG.md を書き換える前に）。
+      Read でも、cat・head・grep などのコマンドでも、glob（.memory/*.md など）で含めて読むのでもよい。
+      ファイルの名前を一覧に出しただけ（ls など）では、読んだことにしない。

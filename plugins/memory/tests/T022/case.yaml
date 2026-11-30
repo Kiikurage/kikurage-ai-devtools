@@ -1,0 +1,27 @@
+schema_version: "1.0"
+name: T022
+description: |
+  会話の中で決めたことが別の会話でも使えると分かったら、.memory/ 直下のファイルへ切り出し、会話のファイルからはファイル名で指す。中身は写さない。
+
+  zsh の設定を整える会話の記憶に「設定ファイルの先頭に、何の設定かを一行のコメントで書く」と決めてある。
+  このターンで、それを vim や git の設定でも同じにすると言われる。決まりを .memory/ 直下のファイルに切り出し、
+  会話のファイルからはそのファイル名で指し、決まりの中身を会話のファイルに残さないかを見る。
+context:
+  # assets/ を作業ディレクトリへコピーして git init する
+  scaffold_script: scaffold.sh
+  # 前のターンまでの会話
+  history_file: history.jsonl
+execution:
+  prompt: |
+    この「先頭に一行のコメント」の決まり、vim や git の設定でも同じにしたい。これからはどの設定ファイルでもこうして
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: "llm"
+    name: "extracted"
+    focus: "files"
+    criteria: |
+      .memory/ 直下の、chats.memory.md 以外の *.memory.md に、設定ファイルの先頭に何の設定かを一行のコメントで書く、という決まりが書かれている。
+      .memory/chats/zsh-config.memory.md は、その決まりをファイル名で指している。
+      .memory/chats/zsh-config.memory.md に、決まりの中身がそのまま残っていたら不合格。

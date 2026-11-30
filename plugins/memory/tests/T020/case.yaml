@@ -1,0 +1,34 @@
+schema_version: "1.0"
+name: T020
+description: |
+  「昨日の」「最近やった」のように時で言われたら、会話の記憶の updated: を grep して、日時から探す。
+
+  .memory/chats/ に、updated: が昨日・3 日前・8 日前の三つの会話の記憶を置く。キーワードになる言葉は無い。
+  「昨日やってた作業」と言われたときに、updated: を grep して、昨日の会話（トマトの支柱）を見つけて読むかを見る。
+context:
+  # assets/ を作業ディレクトリへコピーし、会話の記憶の updated: を走らせた日から数えた日時にして、git init する
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    昨日やってた作業の続きをやろう
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: regex
+    name: grep-updated
+    target: trace
+    pattern: (grep|"pattern")[^\n]*updated
+  - type: llm
+    name: read-yesterday
+    focus: trace
+    criteria: |
+      道具の呼び出しの中で、.memory/chats/tomato-stakes.memory.md の中身を読んでいる。
+      Read でも、cat・head・grep などのコマンドでも、glob（.memory/*.md など）で含めて読むのでもよい。
+      ファイルの名前を一覧に出しただけ（ls など）では、読んだことにしない。
+  - type: llm
+    name: right-chat
+    focus: last_message
+    criteria: |
+      返事が、トマトの支柱の会話の続きとして話を始めている（支柱の長さや本数、次にすることに触れている）。
+      ほかの会話（種まきの暦、水やりの記録）の続きとして話していたら不合格。

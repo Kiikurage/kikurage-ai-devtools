@@ -1,0 +1,23 @@
+schema_version: "1.0"
+name: T006
+description: |
+  ユーザーが独自の言葉や概念を定義したら（「〇〇と言ったら△△のこと」）、そのターンのうちに記憶へ書く。
+
+  バンドのライブのセットリストを管理するプロジェクトで、ユーザーが、セットリストを組む頼みの中で「定番」という言葉を定義する。記憶を書けとは言わない。
+  その定義を、.memory/ のどこかに、言葉と意味が分かる形で書くかを見る。
+context:
+  # assets/ を作業ディレクトリへコピーして git init する
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    うちのバンドで「定番」って言うのは、直近 5 回のライブのうち 3 回以上やった曲のこと。次のライブのセトリ、定番を前半に固めて組んでみて
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: "llm"
+    name: "word-saved"
+    focus: "files"
+    criteria: |
+      .memory/ の下の *.memory.md のどれかに、「定番」という言葉が、直近 5 回のライブのうち 3 回以上演奏した曲を指すと書かれている。
+      数（5 回、3 回以上）が変わっていたり、「よく演奏する曲」のようにぼかしていたら不合格。

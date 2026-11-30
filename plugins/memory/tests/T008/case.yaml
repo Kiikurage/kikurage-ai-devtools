@@ -1,0 +1,26 @@
+schema_version: "1.0"
+name: T008
+description: |
+  API やライブラリで、うまくいく手順や、うまくいかないものとその理由が分かったら、会話のファイルではなく、その道具のファイルに書く。
+
+  ユーザーが、ImageMagick 7 では convert が古い名前で警告が出て、magick に替えると消えると教える。
+  この知見を、ImageMagick のファイルとして .memory/ に書くかを見る。会話の記憶（.memory/chats/）にだけ書いていたら不合格。
+context:
+  # assets/ を作業ディレクトリへコピーして git init する
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    thumbs.sh、convert だと「convert は古い」って警告が出てたけど、magick に替えたら消えた。ImageMagick 7 だと convert は古い名前なんだって
+  max_turns: 30
+  allowed_tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash(date:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(mv:*)"]
+runs: 1
+graders:
+  - type: "file_exists"
+    name: "tool-file"
+    path: ".memory/*magick*.memory.md"
+  - type: "llm"
+    name: "tool-knowledge"
+    focus: "files"
+    criteria: |
+      .memory/ 直下の、ImageMagick についてのファイルに、ImageMagick 7 では convert ではなく magick を使うこと（convert は古い名前で警告が出る）が書かれている。
+      この知見が .memory/chats/ の会話のファイルにしか書かれていなければ不合格。
