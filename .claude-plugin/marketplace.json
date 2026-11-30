@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "kikurage-ai-devtools",
-      "source": "./",
+      "source": "./plugins/kikurage-ai-devtools",
       "description": "kikurage の Claude Code 用スキル・フック・作業方針をまとめたプラグイン"
     }
   ]
