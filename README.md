@@ -6,7 +6,8 @@ kikurage の Claude Code 用プラグインを並べたマーケットプレイ�
 
 | 名前 | 場所 | 内容 |
 |---|---|---|
-| `kikurage-ai-devtools` | [`plugins/kikurage-ai-devtools`](plugins/kikurage-ai-devtools/README.md) | 画像の拡大・比較、JS/TS の決まりのスキル、英語の返答の差し戻し、作業方針の注入 |
+| `kikurage-ai-devtools` | [`plugins/kikurage-ai-devtools`](plugins/kikurage-ai-devtools/README.md) | 画像の拡大・比較、JS/TS の決まりのスキル、作業方針の注入 |
+| `japanese-reply` | [`plugins/japanese-reply`](plugins/japanese-reply/README.md) | Claude の返答が英語だったら、日本語で書き直させる |
 | `memory` | [`plugins/memory`](plugins/memory/README.md) | プロジェクトの `.memory/` に作業の記憶を書き、セッションをまたいで使う |
 
 ## インストール

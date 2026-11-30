@@ -18,7 +18,6 @@ kikurage の Claude Code 用スキル・フック・作業方針をまとめた�
 | コマンド | `bin/zoom_img`、`bin/compare_imgs` | 上の 2 つのスキルが使うコマンド。プラグインが有効な間は Bash ツールの PATH に入る |
 | フック（SessionStart） | `hooks/session_context.py` | `context/*.md` をコンテキストに注入する（CLAUDE.md の代わり） |
 | フック（PostToolUse: Read） | `hooks/image_read_notice.py` | 画像を読んだら、細部は zoom-img で確かめるよう伝える |
-| フック（PostToolUse / Stop） | `hooks/japanese_reply_guard.py` | 返答が英語なら日本語で書き直させる |
 | 作業方針 | `context/conventions.md` | ブランチ名とコード品質の規約、AGENTS.md への反映の提案 |
 | 作業方針 | `context/guidelines.md` | 進め方、報告は確かめたことだけを書く、ファイルの見せ方 |
 

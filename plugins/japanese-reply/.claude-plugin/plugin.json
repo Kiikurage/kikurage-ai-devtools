@@ -1,0 +1,8 @@
+{
+  "name": "japanese-reply",
+  "version": "1.0.0",
+  "description": "Claude の返答が英語だったら、日本語で書き直させる。ターンの途中の発言には注意を伝え、ターンの最後の返答は差し戻す。ユーザーが英語で話しかけたときは何もしない。",
+  "author": {
+    "name": "ykikura"
+  }
+}
