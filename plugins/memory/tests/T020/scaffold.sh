@@ -1,6 +1,6 @@
 #!/bin/sh
 # 作業ディレクトリに、このテストのダミーのプロジェクトを置く。
-# 会話の記憶の updated: を、走らせた日から数えた日時に置き換える（昨日・3 日前・8 日前）。
+# 作業の記憶の updated: を、走らせた日から数えた日時に置き換える（昨日・3 日前・8 日前）。
 set -eu
 cp -r "$(dirname "$0")/assets/." .
 for f in .memory/chats/*.memory.md; do

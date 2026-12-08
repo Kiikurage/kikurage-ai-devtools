@@ -22,8 +22,8 @@ compaction limitを意図的に小さく設定したり、各ターンcompaction
 |---|---|---|
 | 記憶の扱い方 | `MEMORY.md` | 何を書くか、置き場、いつ書くか、いつ読むか、書き方と報告 |
 | フック（SessionStart） | `hooks/memory-context.sh` | `MEMORY.md` と、プロジェクトの `.memory/` 直下の `*.memory.md` の `summary:` の一覧をコンテキストに入れる |
-| フック（UserPromptSubmit） | `hooks/turn-start.sh` | ターンの始めに、会話の記憶を今の発言に合わせるよう促す |
-| フック（Stop） | `hooks/turn-end.sh` | ターンの終わりに一度だけ止め、会話の記憶にこのターンの結果が反映されているかを確かめさせる |
+| フック（UserPromptSubmit） | `hooks/turn-start.sh` | ターンの始めに、今の作業の記憶を開き、今の発言で変わる決まりや状態を探して今の形に書き換えるよう促す。出来事は書き足させず、重なる点やぶつかる点は一つにまとめさせる |
+| フック（Stop） | `hooks/turn-end.sh` | ターンの終わりに一度だけ止め、今の作業の記憶が、経緯を知らない人が読んで今の決まりと今の状態だけになっているかを確かめさせる。このターンの出来事が経緯として書き足されていたら、決まりと状態の中へ畳み込ませる |
 | テスト | `tests/` | `MEMORY.md` の仕様を一項目ずつ調べるテストケース（`claude plugin eval` で走らせる）。書き方と走らせ方は `tests/README.md` |
 
 ## 制限

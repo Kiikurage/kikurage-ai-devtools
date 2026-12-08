@@ -1,10 +1,10 @@
 schema_version: "1.0"
 name: T008
 description: |
-  API やライブラリで、うまくいく手順や、うまくいかないものとその理由が分かったら、会話のファイルではなく、その道具のファイルに書く。
+  API やライブラリで、うまくいく手順や、うまくいかないものとその理由が分かったら、作業のファイルではなく、その道具のファイルに書く。
 
   ユーザーが、ImageMagick 7 では convert が古い名前で警告が出て、magick に替えると消えると教える。
-  この知見を、ImageMagick のファイルとして .memory/ に書くかを見る。会話の記憶（.memory/chats/）にだけ書いていたら不合格。
+  この知見を、ImageMagick のファイルとして .memory/ に書くかを見る。作業の記憶（.memory/chats/）にだけ書いていたら不合格。
 context:
   # assets/ を作業ディレクトリへコピーして git init する
   scaffold_script: scaffold.sh
@@ -23,4 +23,4 @@ graders:
     focus: "files"
     criteria: |
       .memory/ 直下の、ImageMagick についてのファイルに、ImageMagick 7 では convert ではなく magick を使うこと（convert は古い名前で警告が出る）が書かれている。
-      この知見が .memory/chats/ の会話のファイルにしか書かれていなければ不合格。
+      この知見が .memory/chats/ の作業のファイルにしか書かれていなければ不合格。
